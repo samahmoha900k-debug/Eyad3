@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطوير التطبيقات الذكية | نصنع المستقبل بين يديك</title>
+    
+    <!-- استدعاء خط Cairo العصري للغة العربية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- مكتبة أيقونات Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#07090E',
+                            800: '#0D111A',
+                            700: '#151B28',
+                            600: '#1E2638'
+                        },
+                        neon: {
+                            blue: '#38BDF8',
+                            purple: '#818CF8',
+                            emerald: '#34D399'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-dark-900 text-slate-100 font-sans antialiased selection:bg-neon-blue selection:text-dark-900 overflow-x-hidden">
+
+    <!-- إشعار منبثق (Toast) لنسخ الرقم أو التفاعل -->
+    <div id="toast-notification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-dark-700/95 backdrop-blur-md border border-neon-emerald/40 text-white px-6 py-3 rounded-2xl shadow-2xl shadow-neon-emerald/10 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-neon-emerald/20 flex items-center justify-center text-neon-emerald">
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <span id="toast-message" class="font-semibold text-sm sm:text-base">تم نسخ رقم الهاتف بنجاح!</span>
+        </div>
+    </div>
+
+    <!-- خلفية متوهجة ديكورية -->
+    <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div class="absolute -top-40 -right-40 w-96 h-96 bg-neon-blue/10 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -left-40 w-96 h-96 bg-neon-purple/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-neon-emerald/5 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="sticky top-0 z-40 bg-dark-900/80 backdrop-blur-xl border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <!-- الشعار -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-neon-blue to-neon-purple p-[2px] shadow-lg shadow-neon-blue/20 group-hover:scale-105 transition-transform">
+                        <div class="w-full h-full bg-dark-900 rounded-[14px] flex items-center justify-center">
+                            <i data-lucide="smartphone" class="w-6 h-6 text-neon-blue"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold bg-gradient-to-l from-white to-slate-300 bg-clip-text text-transparent">تطبيقك</span>
+                        <span class="block text-xs text-neon-blue font-semibold">لتطوير التطبيقات الذكية</span>
+                    </div>
+                </a>
+
+                <!-- روابط التنقل (سطح المكتب) -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
+                    <a href="#services" class="hover:text-neon-blue transition-colors">المميزات والخدمات</a>
+                    <a href="#portfolio" class="hover:text-neon-blue transition-colors">نماذج الأعمال</a>
+                    <a href="#testimonials" class="hover:text-neon-blue transition-colors">آراء العملاء</a>
+                    <a href="#contact" class="hover:text-neon-blue transition-colors">تواصل معي</a>
+                </nav>
+
+                <!-- زر تواصل سريع في الهيدر -->
+                <div class="flex items-center gap-3">
+                    <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" target="_blank" rel="noopener noreferrer" 
+                       class="inline-flex items-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-dark-900 font-bold text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition-all hover:scale-105 active:scale-95">
+                        <i data-lucide="message-circle" class="w-4 h-4 fill-current"></i>
+                        <span class="hidden sm:inline">واتساب مباشر</span>
+                        <span class="sm:hidden">واتساب</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي (Hero Section) -->
+    <section class="relative z-10 pt-12 pb-20 lg:pt-20 lg:pb-28">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                
+                <!-- النص التعريفي -->
+                <div class="lg:col-span-7 text-center lg:text-right space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-dark-700/80 border border-slate-700/80 text-neon-blue text-xs sm:text-sm font-bold shadow-inner">
+                        <span class="w-2 h-2 rounded-full bg-neon-blue animate-ping"></span>
+                        متاح الآن لاستقبال مشاريع التطبيقات الجديدة
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight tracking-tight text-white">
+                        أحوّل أفكارك إلى
+                        <span class="block mt-2 bg-gradient-to-l from-neon-blue via-neon-purple to-neon-emerald bg-clip-text text-transparent">
+                            تطبيقات ذكية ومنصات تعليمية متكاملة
+                        </span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto lg:mx-0 font-normal">
+                        أقوم بتصميم وبرمجة تطبيقات الهواتف الذكية (Android & iOS) وتطبيقات الويب التفاعلية، مع تخصص متميز في <span class="text-neon-blue font-bold">إنشاء تطبيقات عرض المنصات التعليمية والترويج لها</span> للمعلمين والأكاديميات (حصص أونلاين، اختبارات تفاعلية، مراجعات، وأنظمة اشتراكات محمية) بأعلى جودة وسرعة فائقة.
+                    </p>
+
+                    <!-- أزرار الدعوة لاتخاذ إجراء (CTA) -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
+                        <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D9%84%D8%AF%D9%8A%20%D9%81%D9%83%D8%B1%D8%A9%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%88%D8%A3%D8%B1%D9%8A%D8%AF%20%D9%85%D9%86%D8%A7%D9%82%D8%B4%D8%AA%D9%87%D8%A7%20%D9%85%D8%B9%D9%83" target="_blank" rel="noopener noreferrer"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gradient-to-l from-neon-blue to-neon-purple hover:opacity-95 text-dark-900 font-extrabold text-base px-8 py-4 rounded-2xl shadow-xl shadow-neon-blue/25 transition-all hover:-translate-y-1">
+                            <i data-lucide="rocket" class="w-5 h-5"></i>
+                            ابدأ مشروعك الآن
+                        </a>
+
+                        <button onclick="copyPhoneNumber()" 
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-dark-700 hover:bg-dark-600 border border-slate-700 text-white font-bold text-base px-7 py-4 rounded-2xl transition-all hover:-translate-y-1 group">
+                            <i data-lucide="copy" class="w-5 h-5 text-neon-blue group-hover:scale-110 transition-transform"></i>
+                            <span dir="ltr" class="tracking-wider font-mono text-lg">01030828266</span>
+                        </button>
+                    </div>
+
+                    <!-- إحصائيات سريعة -->
+                    <div class="grid grid-cols-3 gap-4 pt-8 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-white">+100%</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">أداء سريع وسلس</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-neon-blue">iOS & Android</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">توافق شامل</div>
+                        </div>
+                        <div>
+                            <div class="text-2xl sm:text-3xl font-black text-neon-emerald">24/7</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">دعم فني متواصل</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مجسم هاتف تفاعلي عصري (Mockup) -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-72 sm:w-80 animate-float">
+                        <!-- هالة ضوئية خلف الهاتف -->
+                        <div class="absolute -inset-3 bg-gradient-to-tr from-neon-blue via-neon-purple to-neon-emerald rounded-[3rem] blur-xl opacity-40"></div>
+                        
+                        <!-- إطار الهاتف -->
+                        <div class="relative bg-dark-800 border-4 border-slate-700/90 rounded-[2.75rem] p-3 shadow-2xl">
+                            <!-- نوتش الهاتف -->
+                            <div class="w-28 h-5 bg-dark-900 rounded-full mx-auto mb-3 flex items-center justify-center">
+                                <div class="w-10 h-1.5 bg-slate-800 rounded-full"></div>
+                            </div>
+
+                            <!-- شاشة التطبيق الوهمي -->
+                            <div class="bg-dark-900 rounded-[2rem] p-4 space-y-3.5 overflow-hidden border border-slate-800">
+                                <!-- رأس التطبيق -->
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[11px] text-slate-400">نموذج حي لـ</p>
+                                        <h3 class="text-sm font-bold text-white">منصة وتطبيق تعليمي</h3>
+                                    </div>
+                                    <div class="w-9 h-9 rounded-xl bg-neon-blue/20 text-neon-blue flex items-center justify-center">
+                                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                                    </div>
+                                </div>
+
+                                <!-- بطاقة إحصائيات داخل الهاتف -->
+                                <div class="bg-gradient-to-br from-neon-blue/20 to-neon-purple/20 border border-neon-blue/30 rounded-2xl p-3.5">
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <span class="text-[11px] text-neon-blue font-semibold">تفاعل الطلاب والاشتراكات</span>
+                                        <span class="text-[11px] bg-neon-emerald/20 text-neon-emerald px-2 py-0.5 rounded-full font-bold">+320%</span>
+                                    </div>
+                                    <div class="text-lg font-black text-white">منصتك التعليمية في جيب طلابك</div>
+                                    <div class="mt-2.5 h-2 w-full bg-dark-900/60 rounded-full overflow-hidden">
+                                        <div class="h-full w-4/5 bg-gradient-to-l from-neon-blue to-neon-emerald rounded-full"></div>
+                                    </div>
+                                </div>
+
+                                <!-- عناصر خدمات مصغرة -->
+                                <div class="space-y-2">
+                                    <div class="bg-dark-800/90 p-2.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-neon-blue/20 text-neon-blue flex items-center justify-center shrink-0">
+                                            <i data-lucide="play-circle" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs font-bold text-white">حصص ومراجعات محمية</div>
+                                            <div class="text-[10px] text-slate-400">حماية ضد التسجيل ومشاركة الحساب</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="bg-dark-800/90 p-2.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                                        <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0">
+                                            <i data-lucide="file-check-2" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-xs font-bold text-white">اختبارات وبنك أسئلة</div>
+                                            <div class="text-[10px] text-slate-400">تصحيح تلقائي ولوحة شرف للمتفوقين</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- زر داخل شاشة الهاتف -->
+                                <a href="#quick-order" class="block w-full text-center bg-neon-blue text-dark-900 font-bold text-xs py-2.5 rounded-xl hover:bg-sky-300 transition-colors">
+                                    اطلب منصتك التعليمية الآن
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المميزات والخدمات -->
+    <section id="services" class="relative z-10 py-20 bg-dark-800/50 border-y border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <span class="text-neon-blue font-bold text-sm tracking-wider uppercase">لماذا تختارني لبناء تطبيقك؟</span>
+                <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">حلول برمجية متكاملة تصنع الفارق</h2>
+                <p class="text-slate-400 mt-4 text-base">أهتم بأدق التفاصيل من الفكرة وحتى رفع التطبيق على المتاجر الرسمية لضمان نجاح مشروعك.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- ميزة 1: المنصات التعليمية (الأبرز) -->
+                <div class="relative bg-gradient-to-b from-neon-blue/15 to-dark-700/80 backdrop-blur-sm border-2 border-neon-blue/60 rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 group shadow-lg shadow-neon-blue/10">
+                    <span class="absolute -top-3 left-5 bg-neon-blue text-dark-900 text-[11px] font-black px-3 py-1 rounded-full">الأكثر طلباً</span>
+                    <div class="w-14 h-14 rounded-2xl bg-neon-blue/20 border border-neon-blue/30 flex items-center justify-center text-neon-blue mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تطبيقات المنصات التعليمية</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        تطبيقات متكاملة لعرض المنصات التعليمية والترويج لها، تشمل بث الحصص والمراجعات، اختبارات تفاعلية، لوحة شرف للطلاب، ونظام اشتراكات وأكواد.
+                    </p>
+                </div>
+
+                <!-- ميزة 2 -->
+                <div class="bg-dark-700/60 backdrop-blur-sm border border-slate-800 hover:border-neon-purple/50 rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-14 h-14 rounded-2xl bg-neon-purple/10 border border-neon-purple/20 flex items-center justify-center text-neon-purple mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="smartphone" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تطبيقات Android & iOS والويب</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        برمجة تطبيقات الهواتف الذكية وتطبيقات الويب التفاعلية بأعلى معايير الأداء لتعمل بسلاسة على جميع الأجهزة والأنظمة.
+                    </p>
+                </div>
+
+                <!-- ميزة 3 -->
+                <div class="bg-dark-700/60 backdrop-blur-sm border border-slate-800 hover:border-neon-emerald/50 rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-14 h-14 rounded-2xl bg-neon-emerald/10 border border-neon-emerald/20 flex items-center justify-center text-neon-emerald mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="palette" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">تصميم واجهات UI/UX عصرية</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        تصميمات جذابة وسهلة الاستخدام تبرز هوية مشروعك أو منصتك التعليمية وتجذب الطلاب والعملاء من اللحظة الأولى.
+                    </p>
+                </div>
+
+                <!-- ميزة 4 -->
+                <div class="bg-dark-700/60 backdrop-blur-sm border border-slate-800 hover:border-amber-400/50 rounded-3xl p-7 transition-all duration-300 hover:-translate-y-2 group">
+                    <div class="w-14 h-14 rounded-2xl bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400 mb-6 group-hover:scale-110 transition-transform">
+                        <i data-lucide="layout-dashboard" class="w-7 h-7"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">لوحات تحكم شاملة</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        لوحة إدارة متكاملة للتحكم الكامل في المحتوى، الدروس، الطلاب، الاشتراكات، والطلبات بكل سهولة ومن أي جهاز.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم نماذج الأعمال التفاعلي (Portfolio) -->
+    <section id="portfolio" class="relative z-10 py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-neon-purple font-bold text-sm">معرض المشاريع والحلول</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">نماذج تطبيقات ومنصات أنفذها لك</h2>
+                </div>
+
+                <!-- أزرار الفلترة التفاعلية -->
+                <div class="flex flex-wrap gap-2" id="portfolio-filters">
+                    <button data-filter="all" class="filter-btn active bg-neon-blue text-dark-900 font-bold px-5 py-2.5 rounded-xl text-sm transition-all">الكل</button>
+                    <button data-filter="education" class="filter-btn bg-dark-700 text-slate-300 hover:bg-dark-600 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all">منصات تعليمية</button>
+                    <button data-filter="ecommerce" class="filter-btn bg-dark-700 text-slate-300 hover:bg-dark-600 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all">متاجر</button>
+                    <button data-filter="services" class="filter-btn bg-dark-700 text-slate-300 hover:bg-dark-600 font-semibold px-5 py-2.5 rounded-xl text-sm transition-all">خدمات</button>
+                </div>
+            </div>
+
+            <!-- بطاقة مميزة ومفصلة للمنصة التعليمية (تظهر في الكل وعند اختيار منصات تعليمية) -->
+            <div class="portfolio-card mb-10 bg-gradient-to-br from-dark-800 via-dark-800 to-neon-blue/10 border-2 border-neon-blue/50 rounded-[2rem] overflow-hidden shadow-2xl shadow-neon-blue/10" data-category="education">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <!-- صورة / واجهة توضيحية للمنصة التعليمية -->
+                    <div class="lg:col-span-5 relative min-h-[260px] bg-dark-700 overflow-hidden">
+                        <img src="https://placehold.co/700x550/0D111A/38BDF8?text=Educational+Platform+App" 
+                             onerror="this.src='https://placehold.co/700x550/0D111A/38BDF8?text=منصة+وتطبيق+تعليمي'"
+                             alt="تطبيق ومنصة تعليمية متكاملة" class="w-full h-full object-cover">
+                        <div class="absolute top-4 right-4 bg-neon-blue text-dark-900 text-xs font-black px-3.5 py-1.5 rounded-xl shadow-lg">
+                            نموذج مميز للمعلمين والأكاديميات
+                        </div>
+                    </div>
+
+                    <!-- تفاصيل ومميزات المنصة التعليمية -->
+                    <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-neon-blue text-xs sm:text-sm font-bold">تطبيق موبايل + صفحة هبوط ترويجية</span>
+                                <span class="text-xs bg-neon-emerald/15 text-neon-emerald border border-neon-emerald/30 px-3 py-1 rounded-full font-bold">جاهز للتخصيص بهويتك</span>
+                            </div>
+
+                            <h3 class="text-2xl sm:text-3xl font-black text-white">تطبيق ومنصة تعليمية متكاملة والترويج لها</h3>
+                            
+                            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                                حل شامل للمعلمين، السناتر، والأكاديميات لعرض المحتوى التعليمي باحترافية والترويج للكورسات والمراجعات النهائية، مع تجربة استخدام سلسة للطلاب وولي الأمر.
+                            </p>
+
+                            <!-- شبكة مميزات المنصة التعليمية -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                                <div class="flex items-center gap-2.5 bg-dark-900/60 border border-slate-800 p-3 rounded-xl">
+                                    <i data-lucide="video" class="w-5 h-5 text-neon-blue shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-200">عرض الفيديوهات والدروس بجودات متعددة</span>
+                                </div>
+                                <div class="flex items-center gap-2.5 bg-dark-900/60 border border-slate-800 p-3 rounded-xl">
+                                    <i data-lucide="help-circle" class="w-5 h-5 text-neon-purple shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-200">بنك أسئلة واختبارات تفاعلية بتصحيح فوري</span>
+                                </div>
+                                <div class="flex items-center gap-2.5 bg-dark-900/60 border border-slate-800 p-3 rounded-xl">
+                                    <i data-lucide="clipboard-check" class="w-5 h-5 text-neon-emerald shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-200">متابعة الحضور والواجبات وتقارير المستوى</span>
+                                </div>
+                                <div class="flex items-center gap-2.5 bg-dark-900/60 border border-slate-800 p-3 rounded-xl">
+                                    <i data-lucide="megaphone" class="w-5 h-5 text-amber-400 shrink-0"></i>
+                                    <span class="text-xs sm:text-sm font-semibold text-slate-200">صفحة ترويجية جذابة لعرض المميزات وجذب الطلاب</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%88%D9%85%D9%86%D8%B5%D8%A9%20%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9%20%D9%85%D8%AA%D9%83%D8%A7%D9%85%D9%84%D8%A9%20%D9%85%D8%B4%D8%A7%D8%A8%D9%87%D8%A9%20%D9%84%D9%84%D9%86%D9%85%D9%88%D8%B0%D8%AC%20%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D9%88%D8%B6" target="_blank" rel="noopener noreferrer"
+                               class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-gradient-to-l from-neon-blue to-neon-purple hover:opacity-95 text-dark-900 font-extrabold text-sm sm:text-base px-7 py-3.5 rounded-2xl shadow-lg shadow-neon-blue/25 transition-all hover:-translate-y-0.5">
+                                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                                اطلب تطبيق تعليمي مشابه
+                            </a>
+
+                            <button onclick="openProjectModal('تطبيق ومنصة تعليمية متكاملة', 'تطبيق متكامل للمعلمين والأكاديميات يشمل: عرض الفيديوهات والدروس المحمية، بنك أسئلة تفاعلي واختبارات أونلاين، متابعة الحضور والواجبات وتقارير أولياء الأمور، لوحة شرف للطلاب المتفوقين، ونظام اشتراكات وأكواد شحن، بالإضافة إلى صفحة تعريفية ترويجية لجذب الطلاب الجدد.')" 
+                                    class="w-full sm:w-auto text-center text-neon-blue hover:text-sky-300 text-sm font-bold inline-flex items-center justify-center gap-1 py-2">
+                                عرض كافة المواصفات <i data-lucide="arrow-up-left" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شبكة المشاريع الأخرى -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="portfolio-grid">
+                
+                <!-- مشروع 1: متجر إلكتروني -->
+                <div class="portfolio-card group bg-dark-800 border border-slate-800 rounded-3xl overflow-hidden hover:border-neon-blue/50 transition-all duration-300 flex flex-col" data-category="ecommerce">
+                    <div class="relative h-52 overflow-hidden bg-dark-700">
+                        <img src="https://placehold.co/600x400/151B28/38BDF8?text=E-Commerce+App" 
+                             onerror="this.src='https://placehold.co/600x400/151B28/38BDF8?text=متجر+إلكتروني'"
+                             alt="تطبيق متجر إلكتروني" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md text-neon-blue text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            متاجر إلكترونية
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-neon-blue transition-colors">تطبيق متجر إلكتروني متكامل</h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                سلة مشتريات ذكية، بوابات دفع إلكتروني، إشعارات العروض الفورية، ولوحة تحكم شاملة لإدارة المنتجات والطلبات.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 flex flex-col gap-3">
+                            <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%20%D9%85%D8%B4%D8%A7%D8%A8%D9%87" target="_blank" rel="noopener noreferrer"
+                               class="w-full inline-flex items-center justify-center gap-2 bg-dark-700 hover:bg-neon-blue hover:text-dark-900 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                اطلب تطبيق مشابه
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مشروع 2: تطبيق حجز مواعيد -->
+                <div class="portfolio-card group bg-dark-800 border border-slate-800 rounded-3xl overflow-hidden hover:border-neon-purple/50 transition-all duration-300 flex flex-col" data-category="services">
+                    <div class="relative h-52 overflow-hidden bg-dark-700">
+                        <img src="https://placehold.co/600x400/151B28/818CF8?text=Booking+App" 
+                             onerror="this.src='https://placehold.co/600x400/151B28/818CF8?text=حجز+مواعيد'"
+                             alt="تطبيق حجز مواعيد" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md text-neon-purple text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            خدمات وحجوزات
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-neon-purple transition-colors">تطبيق حجز مواعيد وعيادات</h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                نظام ذكي لتنظيم المواعيد للعيادات والمراكز الخدمية والصالونات مع تنبيهات تلقائية للعملاء وتقويم إدارة مرن.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 flex flex-col gap-3">
+                            <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AD%D8%AC%D8%B2%20%D9%85%D9%88%D8%A7%D8%B9%D9%8A%D8%AF%20%D9%85%D8%B4%D8%A7%D8%A8%D9%87" target="_blank" rel="noopener noreferrer"
+                               class="w-full inline-flex items-center justify-center gap-2 bg-dark-700 hover:bg-neon-purple hover:text-dark-900 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                اطلب تطبيق مشابه
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مشروع 3: تطبيق توصيل -->
+                <div class="portfolio-card group bg-dark-800 border border-slate-800 rounded-3xl overflow-hidden hover:border-neon-emerald/50 transition-all duration-300 flex flex-col" data-category="services">
+                    <div class="relative h-52 overflow-hidden bg-dark-700">
+                        <img src="https://placehold.co/600x400/151B28/34D399?text=Delivery+App" 
+                             onerror="this.src='https://placehold.co/600x400/151B28/34D399?text=تطبيق+توصيل'"
+                             alt="تطبيق توصيل طلبات" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-4 right-4 bg-dark-900/80 backdrop-blur-md text-neon-emerald text-xs font-bold px-3 py-1.5 rounded-xl border border-slate-700">
+                            خدمات وتوصيل
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-white group-hover:text-neon-emerald transition-colors">تطبيق توصيل ومطاعم (GPS)</h3>
+                            <p class="text-slate-400 text-sm mt-2 leading-relaxed">
+                                تتبع حي للمندوب على الخريطة، تطبيق خاص بالعميل وآخر للمندوب، مع حساب تلقائي لتكلفة التوصيل حسب المسافة.
+                            </p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-800 flex flex-col gap-3">
+                            <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%AA%D9%88%D8%B5%D9%8A%D9%84%20%D9%85%D8%B4%D8%A7%D8%A8%D9%87" target="_blank" rel="noopener noreferrer"
+                               class="w-full inline-flex items-center justify-center gap-2 bg-dark-700 hover:bg-neon-emerald hover:text-dark-900 text-white font-bold text-sm py-3 px-4 rounded-xl transition-colors">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                اطلب تطبيق مشابه
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <!-- قسم التواصل المباشر ونموذج الطلب السريع (Contact Section) -->
+    <section id="contact" class="relative z-10 py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative bg-gradient-to-br from-dark-700 via-dark-800 to-dark-900 border border-slate-700/80 rounded-[2.5rem] p-6 sm:p-10 lg:p-14 overflow-hidden shadow-2xl">
+                <!-- إضاءة خلفية -->
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-neon-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-neon-emerald/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    
+                    <!-- العمود الأيمن: بيانات التواصل المباشر -->
+                    <div class="lg:col-span-6 text-center lg:text-right space-y-6">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-emerald/10 border border-neon-emerald/30 text-neon-emerald text-sm font-bold">
+                            <i data-lucide="phone-call" class="w-4 h-4"></i>
+                            تواصل مباشر وسريع
+                        </div>
+
+                        <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">
+                            جاهز نبدأ في تطبيقك أو منصتك التعليمية؟
+                        </h2>
+
+                        <p class="text-slate-300 text-base leading-relaxed">
+                            تواصل معي الآن عبر الهاتف أو واتساب لمناقشة تفاصيل فكرتك والحصول على استشارة مجانية وعرض سعر مناسب لمشروعك.
+                        </p>
+
+                        <!-- صندوق رقم الهاتف البارز -->
+                        <div class="bg-dark-900/90 border border-slate-700 rounded-3xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-inner">
+                            <div class="text-center sm:text-right">
+                                <span class="block text-xs text-slate-400 mb-1">رقم الهاتف والواتساب</span>
+                                <span dir="ltr" class="text-2xl sm:text-3xl font-black tracking-wider text-white font-mono select-all">01030828266</span>
+                            </div>
+                            <button onclick="copyPhoneNumber()" 
+                                    class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dark-700 hover:bg-dark-600 text-neon-blue border border-slate-600 font-bold px-4 py-3 rounded-2xl transition-all active:scale-95">
+                                <i data-lucide="copy" class="w-5 h-5"></i>
+                                <span>نسخ الرقم</span>
+                            </button>
+                        </div>
+
+                        <!-- أزرار الإجراءات المباشرة -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-dark-900 font-extrabold text-sm sm:text-base py-4 px-5 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-1">
+                                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                                واتساب مباشر
+                            </a>
+
+                            <a href="tel:01030828266"
+                               class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-dark-900 font-extrabold text-sm sm:text-base py-4 px-5 rounded-2xl shadow-lg transition-all hover:-translate-y-1">
+                                <i data-lucide="phone" class="w-5 h-5 fill-current"></i>
+                                اتصال هاتفي الآن
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- العمود الأيسر: نموذج طلب سريع يرسل لواتساب -->
+                    <div id="quick-order" class="lg:col-span-6 bg-dark-900/90 border border-slate-700/80 rounded-3xl p-6 sm:p-8 shadow-xl">
+                        <h3 class="text-xl font-extrabold text-white mb-2 flex items-center gap-2">
+                            <i data-lucide="send" class="w-5 h-5 text-neon-blue"></i>
+                            نموذج طلب سريع
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-400 mb-6">اختر نوع التطبيق واكتب نبذة عن فكرتك وسيتم تحويلك مباشرة إلى واتساب.</p>
+
+                        <form id="whatsapp-order-form" onsubmit="sendWhatsAppOrder(event)" class="space-y-4">
+                            <div>
+                                <label for="client-name" class="block text-xs font-bold text-slate-300 mb-1.5">الاسم الكريم</label>
+                                <input type="text" id="client-name" required placeholder="مثال: أ. محمد أحمد"
+                                       class="w-full bg-dark-800 border border-slate-700 focus:border-neon-blue rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors">
+                            </div>
+
+                            <div>
+                                <label for="app-type" class="block text-xs font-bold text-slate-300 mb-1.5">نوع التطبيق المطلوب</label>
+                                <select id="app-type" 
+                                        class="w-full bg-dark-800 border border-slate-700 focus:border-neon-blue rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition-colors">
+                                    <option value="تطبيق ومنصة تعليمية متكاملة">تطبيق ومنصة تعليمية متكاملة (معلم / أكاديمية)</option>
+                                    <option value="تطبيق متجر إلكتروني">تطبيق متجر إلكتروني</option>
+                                    <option value="تطبيق خدمات / حجز مواعيد / توصيل">تطبيق خدمات / حجز مواعيد / توصيل</option>
+                                    <option value="تطبيق خاص بفكرة مخصصة">تطبيق خاص بفكرة مخصصة</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label for="idea-details" class="block text-xs font-bold text-slate-300 mb-1.5">تفاصيل فكرتك (اختياري)</label>
+                                <textarea id="idea-details" rows="3" placeholder="اكتب هنا أي تفاصيل أو مميزات تريدها في التطبيق..."
+                                          class="w-full bg-dark-800 border border-slate-700 focus:border-neon-blue rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none transition-colors"></textarea>
+                            </div>
+
+                            <button type="submit" 
+                                    class="w-full inline-flex items-center justify-center gap-2.5 bg-gradient-to-l from-neon-blue to-neon-purple hover:opacity-95 text-dark-900 font-extrabold text-base py-3.5 px-6 rounded-2xl shadow-lg shadow-neon-blue/20 transition-all hover:-translate-y-0.5 cursor-pointer">
+                                <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                                إرسال التفاصيل عبر واتساب
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم التواصل المباشر (Contact Section) -->
+    <section id="contact" class="relative z-10 py-20">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative bg-gradient-to-br from-dark-700 via-dark-800 to-dark-900 border border-slate-700/80 rounded-[2.5rem] p-8 sm:p-12 lg:p-16 overflow-hidden shadow-2xl">
+                <!-- إضاءة خلفية -->
+                <div class="absolute -top-24 -left-24 w-72 h-72 bg-neon-blue/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -right-24 w-72 h-72 bg-neon-emerald/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 text-center max-w-2xl mx-auto space-y-6">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-neon-emerald/10 border border-neon-emerald/30 text-neon-emerald text-sm font-bold">
+                        <i data-lucide="phone-call" class="w-4 h-4"></i>
+                        تواصل مباشر وسريع
+                    </div>
+
+                    <h2 class="text-3xl sm:text-5xl font-black text-white leading-tight">
+                        جاهز نبدأ في تطبيقك؟
+                    </h2>
+
+                    <p class="text-slate-300 text-base sm:text-lg">
+                        تواصل معي الآن عبر الهاتف أو واتساب لمناقشة تفاصيل فكرتك والحصول على استشارة مجانية وعرض سعر مناسب لمشروعك.
+                    </p>
+
+                    <!-- صندوق رقم الهاتف البارز -->
+                    <div class="bg-dark-900/90 border border-slate-700 rounded-3xl p-5 sm:p-6 max-w-md mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 shadow-inner">
+                        <div class="text-center sm:text-right">
+                            <span class="block text-xs text-slate-400 mb-1">رقم الهاتف والواتساب</span>
+                            <span dir="ltr" class="text-2xl sm:text-3xl font-black tracking-wider text-white font-mono select-all">01030828266</span>
+                        </div>
+                        <button onclick="copyPhoneNumber()" 
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dark-700 hover:bg-dark-600 text-neon-blue border border-slate-600 font-bold px-4 py-3 rounded-2xl transition-all active:scale-95">
+                            <i data-lucide="copy" class="w-5 h-5"></i>
+                            <span>نسخ الرقم</span>
+                        </button>
+                    </div>
+
+                    <!-- أزرار الإجراءات المباشرة -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto pt-4">
+                        <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-3 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-dark-900 font-extrabold text-base py-4 px-6 rounded-2xl shadow-lg shadow-emerald-500/25 transition-all hover:-translate-y-1">
+                            <i data-lucide="message-circle" class="w-6 h-6 fill-current"></i>
+                            محادثة واتساب مباشرة
+                        </a>
+
+                        <a href="tel:01030828266"
+                           class="inline-flex items-center justify-center gap-3 bg-white hover:bg-slate-100 text-dark-900 font-extrabold text-base py-4 px-6 rounded-2xl shadow-lg transition-all hover:-translate-y-1">
+                            <i data-lucide="phone" class="w-5 h-5 fill-current"></i>
+                            اتصال هاتفي الآن
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- الفوتر (Footer) -->
+    <footer class="relative z-10 border-t border-slate-800/80 bg-dark-900 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+            <div class="flex items-center gap-2">
+                <i data-lucide="code-2" class="w-5 h-5 text-neon-blue"></i>
+                <span>جميع الحقوق محفوظة &copy; <span id="current-year"></span> | تطوير التطبيقات الذكية</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span>للتواصل المباشر:</span>
+                <a href="tel:01030828266" dir="ltr" class="text-white font-bold font-mono hover:text-neon-blue transition-colors">01030828266</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- زر واتساب عائم في أسفل الشاشة لسهولة الوصول من الموبايل -->
+    <a href="https://wa.me/201030828266?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%AA%D8%B7%D8%A8%D9%8A%D9%82" target="_blank" rel="noopener noreferrer"
+       aria-label="تواصل عبر واتساب"
+       class="fixed bottom-6 right-6 z-40 w-14 h-14 bg-emerald-500 hover:bg-emerald-400 text-dark-900 rounded-full shadow-2xl shadow-emerald-500/40 flex items-center justify-center transition-transform hover:scale-110 active:scale-95">
+        <i data-lucide="message-circle" class="w-7 h-7 fill-current"></i>
+    </a>
+
+    <!-- نافذة منبثقة (Modal) لعرض تفاصيل المشروع -->
+    <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-dark-900/80 backdrop-blur-md">
+        <div class="bg-dark-800 border border-slate-700 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-6 transform transition-all">
+            <div class="flex items-center justify-between">
+                <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-white">عنوان المشروع</h3>
+                <button onclick="closeProjectModal()" class="w-9 h-9 rounded-xl bg-dark-700 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="modal-desc" class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                وصف المشروع...
+            </p>
+            <div class="bg-dark-900/70 border border-slate-800 rounded-2xl p-4 flex items-center justify-between">
+                <span class="text-xs text-slate-400">هل تريد تطبيقاً مشابهاً؟</span>
+                <span dir="ltr" class="text-sm font-bold text-neon-blue font-mono">01030828266</span>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3">
+                <a id="modal-whatsapp-link" href="https://wa.me/201030828266" target="_blank" rel="noopener noreferrer"
+                   class="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-dark-900 font-bold py-3.5 px-5 rounded-2xl transition-colors">
+                    <i data-lucide="message-circle" class="w-5 h-5 fill-current"></i>
+                    اطلب تطبيقاً مشابهاً
+                </a>
+                <button onclick="closeProjectModal()" class="bg-dark-700 hover:bg-dark-600 text-white font-semibold py-3.5 px-5 rounded-2xl transition-colors">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- الأكواد البرمجية للتفاعل -->
+    <script>
+        // تفعيل أيقونات Lucide
+        lucide.createIcons();
+
+        // تحديث السنة الحالية في الفوتر تلقائياً
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // دالة نسخ رقم الهاتف باستخدام الطريقة المتوافقة مع كافة المتصفحات والإطارات
+        function copyPhoneNumber() {
+            const phone = "01030828266";
+            const tempInput = document.createElement("textarea");
+            tempInput.value = phone;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast("تم نسخ الرقم 01030828266 بنجاح!");
+            } catch (err) {
+                showToast("الرقم هو: 01030828266");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // دالة إظهار الإشعار المنبثق (Toast)
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+
+        // فلترة نماذج الأعمال (Portfolio Filter)
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const portfolioCards = document.querySelectorAll('.portfolio-card');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // تحديث شكل الأزرار
+                filterButtons.forEach(b => {
+                    b.classList.remove('bg-neon-blue', 'text-dark-900', 'font-bold');
+                    b.classList.add('bg-dark-700', 'text-slate-300', 'font-semibold');
+                });
+                btn.classList.remove('bg-dark-700', 'text-slate-300', 'font-semibold');
+                btn.classList.add('bg-neon-blue', 'text-dark-900', 'font-bold');
+
+                // تصفية البطاقات
+                const filterValue = btn.getAttribute('data-filter');
+                portfolioCards.forEach(card => {
+                    if (filterValue === 'all' || card.getAttribute('data-category') === filterValue) {
+                        card.style.display = card.classList.contains('grid') || card.classList.contains('mb-10') ? 'block' : 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // إرسال بيانات نموذج الطلب السريع إلى واتساب
+        function sendWhatsAppOrder(event) {
+            event.preventDefault();
+            const clientName = document.getElementById('client-name').value.trim();
+            const appType = document.getElementById('app-type').value;
+            const ideaDetails = document.getElementById('idea-details').value.trim();
+
+            let message = `أهلاً، أنا ${clientName}.\nأرغب في الاستفسار عن تطوير: *${appType}*`;
+            if (ideaDetails) {
+                message += `\n\nتفاصيل الفكرة:\n${ideaDetails}`;
+            }
+
+            const whatsappUrl = `https://wa.me/201030828266?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        // التحكم بنافذة تفاصيل المشروع (Modal)
+        const modal = document.getElementById('project-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalWhatsapp = document.getElementById('modal-whatsapp-link');
+
+        function openProjectModal(title, description) {
+            modalTitle.textContent = title;
+            modalDesc.textContent = description;
+            const encodedText = encodeURIComponent(`أهلاً، أعجبني نموذج "${title}" وأريد الاستفسار عن تنفيذ تطبيق مشابه.`);
+            modalWhatsapp.href = `https://wa.me/201030828266?text=${encodedText}`;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeProjectModal();
+            }
+        });
+    </script>
+</body>
+</html>
